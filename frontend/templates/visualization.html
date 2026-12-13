@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>可视化分析 - 慢性病风险预测平台</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <h1>慢性病风险预测平台</h1>
+            <span class="subtitle">基于Spark的分布式大数据分析系统</span>
+        </div>
+        <ul class="nav-menu">
+            <li><a href="/">首页</a></li>
+            <li><a href="/prediction">风险预测</a></li>
+            <li><a href="/analysis">数据分析</a></li>
+            <li><a href="/visualization" class="active">可视化</a></li>
+        </ul>
+    </nav>
+
+    <main class="main-content">
+        <!-- 综合仪表盘 -->
+        <section class="dashboard-section">
+            <h2>综合数据仪表盘</h2>
+            <div class="dashboard-grid">
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <h3>总体统计</h3>
+                    </div>
+                    <div class="card-body">
+                        <div id="overall-stats-chart" style="width: 100%; height: 250px;"></div>
+                    </div>
+                </div>
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <h3>风险分布</h3>
+                    </div>
+                    <div class="card-body">
+                        <div id="risk-pie-chart" style="width: 100%; height: 250px;"></div>
+                    </div>
+                </div>
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <h3>健康指标雷达图</h3>
+                    </div>
+                    <div class="card-body">
+                        <div id="health-radar-chart" style="width: 100%; height: 250px;"></div>
+                    </div>
+                </div>
+                <div class="dashboard-card">
+                    <div class="card-header">
+                        <h3>风险趋势</h3>
+                    </div>
+                    <div class="card-body">
+                        <div id="risk-trend-chart" style="width: 100%; height: 250px;"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 交互式图表 -->
+        <section class="interactive-section">
+            <h2>交互式数据探索</h2>
+            <div class="chart-controls">
+                <div class="control-group">
+                    <label>选择图表类型:</label>
+                    <select id="chart-type-select">
+                        <option value="scatter">散点图</option>
+                        <option value="line">折线图</option>
+                        <option value="bar">柱状图</option>
+                        <option value="heatmap">热力图</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label>X轴特征:</label>
+                    <select id="x-feature-select">
+                        <option value="age">年龄</option>
+                        <option value="bmi">BMI</option>
+                        <option value="blood_glucose">血糖</option>
+                        <option value="cholesterol">胆固醇</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label>Y轴特征:</label>
+                    <select id="y-feature-select">
+                        <option value="chronic_disease_risk">风险等级</option>
+                        <option value="bmi">BMI</option>
+                        <option value="blood_glucose">血糖</option>
+                        <option value="cholesterol">胆固醇</option>
+                    </select>
+                </div>
+                <button class="btn-primary" onclick="updateInteractiveChart()">更新图表</button>
+            </div>
+            <div class="chart-container large">
+                <div id="interactive-chart" style="width: 100%; height: 400px;"></div>
+            </div>
+        </section>
+
+        <!-- 3D可视化 -->
+        <section class="3d-section">
+            <h2>三维数据可视化</h2>
+            <div class="chart-container large">
+                <div id="3d-chart" style="width: 100%; height: 500px;"></div>
+            </div>
+        </section>
+
+        <!-- 时间序列分析 -->
+        <section class="time-series-section">
+            <h2>风险因素时间序列</h2>
+            <div class="chart-container large">
+                <div id="time-series-chart" style="width: 100%; height: 400px;"></div>
+            </div>
+        </section>
+
+        <!-- 地理分布（模拟） -->
+        <section class="geo-section">
+            <h2>区域风险分布</h2>
+            <div class="chart-container large">
+                <div id="geo-chart" style="width: 100%; height: 400px;"></div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <p>基于Spark的分布式体验大数据慢性病风险预测与可视化分析平台</p>
+        <p>毕业设计项目 | 2024</p>
+    </footer>
+
+    <script src="/static/js/visualization.js"></script>
+</body>
+</html>

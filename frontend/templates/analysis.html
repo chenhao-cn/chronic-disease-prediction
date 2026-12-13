@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数据分析 - 慢性病风险预测平台</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <h1>慢性病风险预测平台</h1>
+            <span class="subtitle">基于Spark的分布式大数据分析系统</span>
+        </div>
+        <ul class="nav-menu">
+            <li><a href="/">首页</a></li>
+            <li><a href="/prediction">风险预测</a></li>
+            <li><a href="/analysis" class="active">数据分析</a></li>
+            <li><a href="/visualization">可视化</a></li>
+        </ul>
+    </nav>
+
+    <main class="main-content">
+        <!-- 数据统计 -->
+        <section class="stats-section">
+            <h2>数据统计分析</h2>
+            <div class="stats-table-container">
+                <table class="stats-table" id="stats-table">
+                    <thead>
+                        <tr>
+                            <th>指标</th>
+                            <th>最小值</th>
+                            <th>最大值</th>
+                            <th>平均值</th>
+                            <th>中位数</th>
+                            <th>标准差</th>
+                        </tr>
+                    </thead>
+                    <tbody id="stats-body">
+                        <tr><td colspan="6" class="loading">加载中...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 分布分析 -->
+        <section class="distribution-section">
+            <h2>数据分布分析</h2>
+            <div class="charts-grid">
+                <div class="chart-container">
+                    <h3>年龄分布</h3>
+                    <canvas id="age-distribution-chart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <h3>BMI分布</h3>
+                    <canvas id="bmi-distribution-chart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <h3>血压分布</h3>
+                    <canvas id="bp-distribution-chart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <h3>血糖分布</h3>
+                    <canvas id="glucose-distribution-chart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- 相关性分析 -->
+        <section class="correlation-section">
+            <h2>特征相关性分析</h2>
+            <div class="chart-container large">
+                <div id="correlation-chart" style="width: 100%; height: 500px;"></div>
+            </div>
+        </section>
+
+        <!-- 风险因素分析 -->
+        <section class="risk-factors-section">
+            <h2>风险因素分析</h2>
+            <div class="charts-grid">
+                <div class="chart-container">
+                    <h3>吸烟与风险关系</h3>
+                    <canvas id="smoking-risk-chart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <h3>运动与风险关系</h3>
+                    <canvas id="activity-risk-chart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <h3>家族病史与风险</h3>
+                    <canvas id="family-risk-chart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <h3>年龄组风险分布</h3>
+                    <canvas id="age-group-risk-chart"></canvas>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <p>基于Spark的分布式体验大数据慢性病风险预测与可视化分析平台</p>
+        <p>毕业设计项目 | 2024</p>
+    </footer>
+
+    <script src="/static/js/analysis.js"></script>
+</body>
+</html>
