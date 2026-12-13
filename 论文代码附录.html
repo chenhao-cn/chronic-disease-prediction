@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>附录 - 慢性病风险预测与可视化分析平台代码</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'SimSun', '宋体', serif;
+            font-size: 14px;
+            line-height: 1.8;
+            color: #000;
+            background: #fff;
+            padding: 40px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .font-consolas {
+            font-family: 'Consolas', 'Courier New', monospace;
+        }
+        h1 {
+            font-size: 20px;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #000;
+        }
+        h2 {
+            font-size: 16px;
+            font-weight: bold;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            padding-left: 10px;
+            border-left: 4px solid #2563eb;
+        }
+        h3 {
+            font-size: 14px;
+            font-weight: bold;
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+        pre {
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 12px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 4px;
+            padding: 15px;
+            margin: 10px 0;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            line-height: 1.6;
+        }
+        code {
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 12px;
+            background: #f1f5f9;
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+        p {
+            margin: 10px 0;
+            text-indent: 2em;
+        }
+        ul, ol {
+            margin: 10px 0;
+            padding-left: 30px;
+        }
+        li {
+            margin: 5px 0;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            font-size: 12px;
+        }
+        table, th, td {
+            border: 1px solid #ddd;
+        }
+        th, td {
+            padding: 8px 12px;
+            text-align: left;
+        }
+        th {
+            background: #f8fafc;
+            font-weight: bold;
+        }
+        .dir-tree {
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 12px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 4px;
+            padding: 15px;
+            margin: 10px 0;
+            line-height: 1.6;
+        }
+        .annotation {
+            color: #6b7280;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <h1>附录 A：项目代码</h1>
+
+    <h2>A.1 项目目录结构</h2>
+    <p>本项目采用前后端分离的架构设计，目录结构清晰，便于维护和扩展。</p>
+    <div class="dir-tree">
+毕业设计/
+├── backend/                      <span class="annotation"># 后端代码</span>
+│   ├── app/
+│   │   ├── __init__.py           <span class="annotation"># Flask 应用初始化</span>
+│   │   ├── api.py                <span class="annotation"># Flask API 服务</span>
+│   │   ├── api_simple.py         <span class="annotation"># 简化版 API（无 Spark 依赖）</span>
+│   │   ├── spark_config.py       <span class="annotation"># Spark 配置</span>
+│   │   ├── data_processor.py     <span class="annotation"># 数据处理模块</span>
+│   │   └── models/
+│   │       ├── __init__.py
+│   │       └── predictor.py      <span class="annotation"># 机器学习模型</span>
+│   └── requirements.txt          <span class="annotation"># Python 依赖</span>
+├── frontend/                     <span class="annotation"># 前端代码</span>
+│   ├── templates/                <span class="annotation"># HTML 模板</span>
+│   │   ├── index.html            <span class="annotation"># 主页</span>
+│   │   ├── prediction.html       <span class="annotation"># 预测页面</span>
+│   │   ├── analysis.html         <span class="annotation"># 数据分析页面</span>
+│   │   └── visualization.html    <span class="annotation"># 可视化页面</span>
+│   └── static/                   <span class="annotation"># 静态资源</span>
+│       ├── css/
+│       │   └── style.css         <span class="annotation"># 样式文件</span>
+│       └── js/
+│           ├── app_main.js       <span class="annotation"># 主页脚本</span>
+│           ├── prediction.js     <span class="annotation"># 预测脚本</span>
+│           ├── analysis.js       <span class="annotation"># 分析脚本</span>
+│           └── visualization.js  <span class="annotation"># 可视化脚本</span>
+├── scripts/                      <span class="annotation"># 工具脚本</span>
+│   ├── generate_data.py          <span class="annotation"># 数据生成脚本</span>
+│   └── train_model.py            <span class="annotation"># 模型训练脚本</span>
+├── data/                         <span class="annotation"># 数据目录</span>
+│   ├── sample_data.csv           <span class="annotation"># 示例数据</span>
+│   └── uploads/                  <span class="annotation"># 上传目录</span>
+├── models/                       <span class="annotation"># 模型存储目录</span>
+├── desktop.py                    <span class="annotation"># 桌面端主程序（Tkinter）</span>
+├── chronic_disease.db            <span class="annotation"># SQLite 数据库</span>
+├── run.py                        <span class="annotation"># 启动脚本</span>
+└── README.md                     <span class="annotation"># 项目说明</span>
+    </div>
+
+    <h2>A.2 数据库表结构</h2>
+
+    <h3>A.2.1 患者信息表（patients）</h3>
+    <p>存储患者基本信息，以身份证号作为唯一标识。</p>
+    <pre><code class="font-consolas">CREATE TABLE patients (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    id_card TEXT UNIQUE NOT NULL,
+    gender TEXT,
+    phone TEXT,
+    create_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    update_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);</code></pre>
+
+    <h3>A.2.2 风险评估记录表（risk_records）</h3>
+    <p>存储每次风险评估的详细记录，通过外键关联患者信息表。</p>
+    <pre><code class="font-consolas">CREATE TABLE risk_records (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    patient_id INTEGER NOT NULL,
+    age REAL,
+    height REAL,
+    weight REAL,
+    bmi REAL,
+    sbp REAL,
+    dbp REAL,
+    glucose REAL,
+    cholesterol REAL,
+    sleep REAL,
+    activity INTEGER,
+    stress INTEGER,
+    smoking INTEGER,
+    alcohol INTEGER,
+    family INTEGER,
+    score INTEGER,
+    level TEXT,
+    desc_text TEXT,
+    create_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE
+);</code></pre>
+
+    <h2>A.3 核心算法代码</h2>
+
+    <h3>A.3.1 风险评分算法</h3>
+    <p>基于多维度健康指标的加权评分算法，综合评估慢性病风险。</p>
+    <pre><code class="font-consolas">def calculate_risk_score(features):
+    """慢性病风险评分算法
+    
+    参数:
+        features (dict): 健康特征字典，包含年龄、BMI、血压等指标
+    
+    返回:
+        int: 风险分数（0-100）
+    """
+    score = 0
+    
+    # 年龄评分（权重15%）
+    age = features.get('age', 0)
+    if age >= 65:
+        score += 15
+    elif age >= 55:
+        score += 10
+    elif age >= 45:
+        score += 5
+    
+    # BMI评分（权重12%）
+    bmi = features.get('bmi', 0)
+    if bmi >= 28:        # 肥胖
+        score += 20
+    elif bmi >= 24:      # 超重
+        score += 10
+    
+    # 血压评分（权重18%）
+    sbp = features.get('sbp', 0)  # 收缩压
+    dbp = features.get('dbp', 0)  # 舒张压
+    if sbp >= 160 or dbp >= 100:  # 重度高血压
+        score += 25
+    elif sbp >= 140 or dbp >= 90: # 高血压
+        score += 15
+    elif sbp >= 130 or dbp >= 85: # 正常高值
+        score += 5
+    
+    # 血糖评分（权重12%）
+    glucose = features.get('glucose', 0)
+    if glucose >= 140:   # 糖尿病
+        score += 20
+    elif glucose >= 120: # 糖耐量异常
+        score += 10
+    
+    # 胆固醇评分（权重10%）
+    cholesterol = features.get('cholesterol', 0)
+    if cholesterol >= 280:  # 高胆固醇血症
+        score += 15
+    elif cholesterol >= 240: # 边缘升高
+        score += 8
+    
+    # 生活习惯评分（权重27%）
+    if features.get('smoking', 0) == 1:     # 吸烟
+        score += 15
+    if features.get('alcohol', 0) == 1:     # 饮酒
+        score += 8
+    if features.get('family', 0) == 1:      # 家族病史
+        score += 10
+    
+    # 运动与压力评分（权重8%）
+    activity = features.get('activity', 0)
+    if activity <= 1:     # 缺乏运动
+        score += 10
+    
+    stress = features.get('stress', 0)
+    if stress >= 7:       # 高压力
+        score += 8
+    
+    # 睡眠评分（权重5%）
+    sleep = features.get('sleep', 0)
+    if sleep < 5 or sleep > 10:  # 睡眠异常
+        score += 5
+    
+    return min(max(score, 0), 100)</code></pre>
+
+    <h3>A.3.2 风险等级判定</h3>
+    <p>根据风险分数确定风险等级，并给出相应的健康建议。</p>
+    <pre><code class="font-consolas">def get_risk_level(score):
+    """根据分数确定风险等级
+    
+    参数:
+        score (int): 风险分数
+    
+    返回:
+        tuple: (风险等级, 健康建议)
+    """
+    if score < 30:
+        return ("低风险", 
+                "恭喜！您的慢性病风险较低。建议保持健康的生活方式，"
+                "定期进行体检，继续维持良好的健康状态。")
+    elif score < 60:
+        return ("中风险", 
+                "您的慢性病风险处于中等水平。建议调整饮食结构，"
+                "增加体育锻炼，定期监测血压、血糖等指标。")
+    else:
+        return ("高风险", 
+                "您的慢性病风险较高。建议立即就医进行全面检查，"
+                "遵循医生建议进行干预治疗，严格控制各项健康指标。")</code></pre>
+
+    <h2>A.4 Flask API 接口</h2>
+
+    <h3>A.4.1 风险预测接口</h3>
+    <p>接收患者健康数据，返回风险评估结果。</p>
+    <pre><code class="font-consolas">from flask import Flask, request, jsonify
+from datetime import datetime
+
+app = Flask(__name__)
+
+@app.route('/api/predict', methods=['POST'])
+def predict_risk():
+    """风险预测接口
+    
+    请求方式: POST
+    请求参数: JSON格式，包含各项健康指标
+    返回: 风险分数、等级、描述
+    """
+    try:
+        data = request.get_json()
+        
+        # 计算风险分数
+        score = calculate_risk_score(data)
+        level, desc = get_risk_level(score)
+        
+        # 返回结果
+        return jsonify({
+            'success': True,
+            'score': score,
+            'level': level,
+            'description': desc,
+            'timestamp': datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+        })
+    except Exception as e:
+        return jsonify({
+            'success': False,
+            'error': str(e)
+        }), 500</code></pre>
+
+    <h3>A.4.2 历史记录查询接口</h3>
+    <p>根据身份证号查询患者的历史评估记录。</p>
+    <pre><code class="font-consolas">@app.route('/api/history', methods=['GET'])
+def get_history():
+    """查询历史记录接口
+    
+    请求方式: GET
+    请求参数: id_card（身份证号）
+    返回: 历史评估记录列表
+    """
+    id_card = request.args.get('id_card')
+    
+    if not id_card:
+        return jsonify({'success': False, 'error': '缺少身份证号'}), 400
+    
+    conn = get_db_connection()
+    if not conn:
+        return jsonify({'success': False, 'error': '数据库连接失败'}), 500
+    
+    try:
+        cursor = conn.cursor()
+        cursor.execute("""
+            SELECT p.name, r.* 
+            FROM patients p
+            JOIN risk_records r ON p.id = r.patient_id
+            WHERE p.id_card = ?
+            ORDER BY r.create_time DESC
+        """, (id_card,))
+        
+        records = []
+        for row in cursor.fetchall():
+            records.append({
+                'name': row['name'],
+                'score': row['score'],
+                'level': row['level'],
+                'create_time': str(row['create_time'])[:19]
+            })
+        
+        cursor.close()
+        return jsonify({'success': True, 'data': records})
+    except Exception as e:
+        return jsonify({'success': False, 'error': str(e)}), 500</code></pre>
+
+    <h2>A.5 数据库操作封装</h2>
+    <p>数据库操作封装为类，便于统一管理和维护。</p>
+    <pre><code class="font-consolas">import sqlite3
+
+class DatabaseManager:
+    """数据库管理类"""
+    
+    def __init__(self, db_path):
+        """初始化数据库连接
+        
+        参数:
+            db_path (str): 数据库文件路径
+        """
+        self.conn = sqlite3.connect(db_path)
+        self.conn.row_factory = sqlite3.Row
+        self.conn.execute("PRAGMA foreign_keys = ON")
+        self.conn.execute("PRAGMA journal_mode = WAL")
+    
+    def save_patient(self, name, id_card, gender):
+        """保存患者信息
+        
+        参数:
+            name (str): 姓名
+            id_card (str): 身份证号
+            gender (str): 性别
+        
+        返回:
+            int: 患者ID
+        """
+        cursor = self.conn.cursor()
+        cursor.execute("""
+            INSERT OR REPLACE INTO patients (name, id_card, gender)
+            VALUES (?, ?, ?)
+        """, (name, id_card, gender))
+        self.conn.commit()
+        
+        cursor.execute("SELECT id FROM patients WHERE id_card = ?", (id_card,))
+        return cursor.fetchone()[0]
+    
+    def save_risk_record(self, patient_id, data):
+        """保存风险评估记录
+        
+        参数:
+            patient_id (int): 患者ID
+            data (dict): 评估数据
+        """
+        cursor = self.conn.cursor()
+        cursor.execute("""
+            INSERT INTO risk_records (patient_id, age, height, weight, bmi,
+                                    sbp, dbp, glucose, cholesterol, sleep,
+                                    activity, stress, smoking, alcohol, family,
+                                    score, level, desc_text)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """, (patient_id, data['age'], data['height'], data['weight'], 
+              data['bmi'], data['sbp'], data['dbp'], data['glucose'],
+              data['cholesterol'], data['sleep'], data['activity'], 
+              data['stress'], data['smoking'], data['alcohol'],
+              data['family'], data['score'], data['level'], data['desc']))
+        self.conn.commit()
+    
+    def search_patient(self, id_card):
+        """根据身份证号查找患者
+        
+        参数:
+            id_card (str): 身份证号
+        
+        返回:
+            dict: 患者信息或None
+        """
+        cursor = self.conn.cursor()
+        cursor.execute("SELECT * FROM patients WHERE id_card = ?", (id_card,))
+        row = cursor.fetchone()
+        return dict(row) if row else None</code></pre>
+
+    <h2>A.6 数据生成脚本</h2>
+    <p>用于生成模拟健康数据，支持模型训练和功能测试。</p>
+    <pre><code class="font-consolas">import random
+import csv
+import os
+
+def generate_sample_data(num_samples=1000):
+    """生成模拟健康数据
+    
+    参数:
+        num_samples (int): 生成数据条数
+    
+    返回:
+        tuple: (表头, 数据列表)
+    """
+    headers = [
+        'age', 'gender', 'bmi', 'blood_pressure_systolic', 
+        'blood_pressure_diastolic', 'blood_glucose', 'cholesterol',
+        'smoking', 'alcohol_consumption', 'physical_activity',
+        'family_history', 'diet_score', 'stress_level', 
+        'sleep_hours', 'chronic_disease_risk'
+    ]
+    
+    data = []
+    for _ in range(num_samples):
+        # 基础特征
+        age = random.randint(18, 85)
+        gender = random.randint(0, 1)
+        bmi = round(random.uniform(15, 45), 2)
+        
+        # 血压（随年龄增长）
+        sbp_mean = 120 + age * 0.3
+        sbp = int(random.normalvariate(sbp_mean, 20))
+        
+        dbp_mean = 70 + age * 0.2
+        dbp = int(random.normalvariate(dbp_mean, 15))
+        
+        # 血糖和胆固醇
+        glucose = round(random.normalvariate(80 + age * 0.3, 25), 2)
+        cholesterol = round(random.normalvariate(180 + age * 0.5, 40), 2)
+        
+        # 生活习惯
+        smoking = random.randint(0, 1)
+        alcohol = random.randint(0, 1)
+        physical_activity = random.randint(0, 7)
+        family_history = random.randint(0, 1)
+        
+        # 计算风险等级
+        risk = 0
+        if bmi > 28: risk += 1
+        if sbp >= 140 or dbp >= 90: risk += 1
+        if glucose >= 120: risk += 1
+        if cholesterol >= 240: risk += 1
+        if smoking == 1: risk += 1
+        if age >= 60: risk += 1
+        if family_history == 1: risk += 1
+        
+        risk = min(max(risk, 0), 3)
+        
+        data.append([age, gender, bmi, sbp, dbp, glucose, cholesterol,
+                    smoking, alcohol, physical_activity, family_history,
+                    round(random.uniform(0, 10), 2), random.randint(1, 10),
+                    round(random.uniform(4, 12), 2), risk])
+    
+    return headers, data</code></pre>
+
+    <h2>A.7 启动脚本</h2>
+    <p>统一的项目启动入口，支持多种运行模式。</p>
+    <pre><code class="font-consolas">import os
+import sys
+import subprocess
+
+def main():
+    """主函数 - 项目启动入口"""
+    mode = sys.argv[1] if len(sys.argv) > 1 else 'web'
+    
+    if mode == 'desktop':
+        run_desktop()
+    elif mode == 'web':
+        run_web()
+    elif mode == 'generate':
+        run_generate_data()
+    elif mode == 'train':
+        run_train_model()
+    else:
+        print_usage()
+
+def run_web():
+    """启动 Web 服务"""
+    print("启动 Web 服务...")
+    os.chdir(os.path.dirname(os.path.abspath(__file__)))
+    
+    from backend.app.api import app
+    app.run(host='0.0.0.0', port=5000, debug=True)
+
+def run_desktop():
+    """启动桌面应用"""
+    print("启动桌面应用...")
+    os.chdir(os.path.dirname(os.path.abspath(__file__)))
+    subprocess.run([sys.executable, 'desktop.py'])
+
+def run_generate_data():
+    """生成模拟数据"""
+    print("生成模拟数据...")
+    subprocess.run([sys.executable, 'scripts/generate_data.py'])
+
+def run_train_model():
+    """训练模型"""
+    print("训练模型...")
+    subprocess.run([sys.executable, 'scripts/train_model.py'])
+
+def print_usage():
+    """打印使用说明"""
+    print("用法: python run.py [web|desktop|generate|train]")
+    print("")
+    print("选项:")
+    print("  web       - 启动 Web 服务 (默认)")
+    print("  desktop   - 启动桌面应用")
+    print("  generate  - 生成模拟数据")
+    print("  train     - 训练模型")
+
+if __name__ == '__main__':
+    main()</code></pre>
+
+    <h2>A.8 接口说明</h2>
+    <table>
+        <tr>
+            <th>接口路径</th>
+            <th>请求方法</th>
+            <th>功能描述</th>
+            <th>请求参数</th>
+        </tr>
+        <tr>
+            <td>/api/predict</td>
+            <td>POST</td>
+            <td>风险预测</td>
+            <td>age, bmi, sbp, dbp, glucose, cholesterol, smoking, alcohol, family, activity, stress, sleep</td>
+        </tr>
+        <tr>
+            <td>/api/history</td>
+            <td>GET</td>
+            <td>查询历史记录</td>
+            <td>id_card（身份证号）</td>
+        </tr>
+        <tr>
+            <td>/api/patients</td>
+            <td>GET</td>
+            <td>获取所有患者</td>
+            <td>无</td>
+        </tr>
+        <tr>
+            <td>/api/patient</td>
+            <td>POST</td>
+            <td>保存患者信息</td>
+            <td>name, id_card, gender, phone</td>
+        </tr>
+        <tr>
+            <td>/api/export</td>
+            <td>GET</td>
+            <td>导出数据</td>
+            <td>id_card（可选，导出指定患者数据）</td>
+        </tr>
+    </table>
+
+    <h2>A.9 技术栈说明</h2>
+    <table>
+        <tr>
+            <th>技术类别</th>
+            <th>技术名称</th>
+            <th>版本要求</th>
+            <th>用途</th>
+        </tr>
+        <tr>
+            <td>后端框架</td>
+            <td>Flask</td>
+            <td>2.0+</td>
+            <td>Web API 服务</td>
+        </tr>
+        <tr>
+            <td>前端框架</td>
+            <td>原生 JavaScript</td>
+            <td>-</td>
+            <td>页面交互逻辑</td>
+        </tr>
+        <tr>
+            <td>数据库</td>
+            <td>SQLite / MySQL</td>
+            <td>-</td>
+            <td>数据存储</td>
+        </tr>
+        <tr>
+            <td>桌面应用</td>
+            <td>Tkinter</td>
+            <td>-</td>
+            <td>桌面端 GUI</td>
+        </tr>
+        <tr>
+            <td>数据处理</td>
+            <td>Pandas / PySpark</td>
+            <td>-</td>
+            <td>数据处理与分析</td>
+        </tr>
+        <tr>
+            <td>可视化</td>
+            <td>Matplotlib / Chart.js</td>
+            <td>-</td>
+            <td>图表展示</td>
+        </tr>
+    </table>
+
+    <h2>A.10 运行环境要求</h2>
+    <ul>
+        <li><strong>操作系统</strong>: Windows 10/11（推荐）</li>
+        <li><strong>Python 版本</strong>: Python 3.8+</li>
+        <li><strong>内存要求</strong>: 至少 4GB RAM</li>
+        <li><strong>屏幕分辨率</strong>: 1920×1080 及以上</li>
+    </ul>
+
+</body>
+</html>
